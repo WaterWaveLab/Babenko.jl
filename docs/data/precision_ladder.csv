@@ -1,0 +1,6 @@
+# Dr. Denys Dutykh (WaterWaveLab, https://waterwavelab.org)
+type,bits,eps,babenko_res,virial_res,amp_err
+Float32,24,1.192093e-07,4.962087e-06,5.308050e-06,1.464726e-05
+Float64,53,2.220446e-16,5.325601e-15,5.685709e-15,1.521934e-14
+Double64,106,4.930381e-32,1.989293e-30,9.074083e-31,1.840126e-30
+BigFloat (192-bit),192,3.186184e-58,2.950307e-55,1.181666e-56,1.000000e-34

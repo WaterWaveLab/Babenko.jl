@@ -1,0 +1,30 @@
+<!-- Dr. Denys Dutykh (WaterWaveLab, https://waterwavelab.org) -->
+
+# Babenko.jl
+
+> Compute exact steady nonlinear gravity and capillary–gravity solitary water waves of the full two-dimensional Euler equations over a flat horizontal bed, trace all eight turning points near the limiting wave, and evaluate overflow-free bulk kinematics and closed-form Stokes drift in arbitrary floating-point precision.
+
+Use Julia 1.10 or later with `Babenko` and `WaterWaveBase` in the active environment (add `DoubleFloats` and `WaveContinuation` to run Tutorial 4 and every reference example). Pass a concrete floating-point type `T <: AbstractFloat` (`Float32`, `Float64`, `Double64`, `BigFloat`) via `BabenkoProblem(T; ...)` or `solitary_wave(T = ...)` to set working precision (`GenericFFT` handles extended-precision transforms automatically). All physical outputs use the units of `depth`, `gravity`, `density`, and `surface_tension` (default dimensionless `d = g = ρ = 1`; standard SI units are metres, seconds, kg/m³, and N/m).
+
+```julia
+using Babenko, WaterWaveBase
+prob = BabenkoProblem(Float64; depth = 4.0, gravity = 9.80665, density = 1025.0, N = 4096)
+wave = solitary_wave(prob; froude = 1.25)
+inv = invariants(wave)
+unif = sample_uniform(wave, collect(range(-48.0, 48.0; length = 257)))
+gauge = only(bulk_fields(wave, [(0.0, -2.0)]))
+drift = stokes_drift(wave, -0.5)
+```
+
+Use `solitary_wave`, `solve_petviashvili`, `solve_petviashvili_amplitude`, or `solve_newton` to solve pure-gravity (`Bo = 0`), capillary–gravity depression (`Bo > 1/3`, `0 < abs(Fr) < 1`), and generalized solitary waves (`0 < Bo < 1/3`, `abs(Fr) > 1`). Inspect `invariants(wave)` for all three accuracy checks (`babenko_residual`, `virial_residual`, and flux-recalibrated `bernoulli_residual`). Use `trace_gravity_branch` (powered by `WaveContinuation`) to continue past all eight mass, impulse, energy, and speed turning points up to `a/d = 0.8312`, and `trace_capillary_gravity_branch` to continue capillary–gravity families in squared Froude number or Bond number. Use `bulk_fields` (`:conformal` default on boundaries and clustered grids, `:cauchy`, or `:cauchy_barycentric`), `streamline`, `stokes_drift`, `particle_trajectory`, and `sample_uniform` for subsurface fields and uniform-grid handoff to `ClamondGrue.jl`, `HighOrderSpectral.jl`, or `ConformalWaterWaves.jl`.
+
+## Documentation and tutorials
+
+- [Overview and installation](README.md)
+- [Working guide and conventions](AGENTS.md)
+- [Verification matrix](VALIDATION.md)
+- [Tutorial 1: First exact Euler solitary waves, KdV breakdown, and SI handoff](docs/src/tutorial-solitary.md)
+- [Tutorial 2: Tracing gravity solitary waves past all turning points](docs/src/tutorial-turning-points.md)
+- [Tutorial 3: Subsurface velocities, near-crest Cauchy guard, and Stokes drift](docs/src/tutorial-kinematics.md)
+- [Tutorial 4: Capillary–gravity waves and extended precision](docs/src/tutorial-capillary-gravity.md)
+- [Public exports](src/Babenko.jl)

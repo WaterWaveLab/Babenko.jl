@@ -1,0 +1,91 @@
+[
+  {
+    "key": "babenko-gravity",
+    "name": "Solitary gravity waves over a flat bed",
+    "equation": "\\mathrm{Fr}^2 C[\\eta] - \\eta - \\frac{1}{2} C[\\eta^2] - \\eta C[\\eta] = 0",
+    "symbols": [
+      ["η", "Surface elevation divided by the still-water depth", "1"],
+      ["ξ", "Conformal position along the surface in units of depth", "1"],
+      ["Fr", "Wave speed divided by the long-wave speed", "1"],
+      ["C", "Strip operator with symbol ``k\\,\\mathrm{coth}(k)`` and value one at zero", "1"],
+      ["k", "Fourier wavenumber in the scaled coordinate ``\\xi``", "1"]
+    ],
+    "describes": "The solitary wave observed by [Russell1845](@cite), p. 313, travels as a single elevation pulse. The strip operator gives the horizontal stretching ``1+C[\\eta]``, so equal intervals in conformal position cover unequal physical distances.",
+    "assumes": "The fluid is inviscid, incompressible and irrotational, with a flat impermeable bed at finite depth. Pressure is constant at the surface and surface tension vanishes. The fluid is at rest far from the pulse.",
+    "suits": "Choose this model to follow a solitary gravity wave from small amplitude to a steep crest. The energy in [Tanaka1986](@cite), p. 652, Table II, turns before the speed does. Near the speed fold, distinguish waves by the crest parameter of [Longuet-Higgins1974](@cite), p. 481, Eqs. (5.1) and (5.2). For gravity waves the parameter ``\\omega=1-\\mathrm{Fr}^2+2a/d`` approaches one at the limiting wave studied by [Longuet-Higgins1996](@cite), p. 14, Eq. (6.19).",
+    "conserves": "A localized wave carries constant excess mass, horizontal impulse and energy. With mass ``M`` and gravitational energy ``V_g`` per unit span, the identities of [Starr1947](@cite), pp. 188 and 190, give ``I=cM`` and ``3V_g=(c^2-gd)M``. Weight the area integral by the horizontal stretching.",
+    "solutions": "The long-wave theories of [Boussinesq1872](@cite) and [LordRayleigh1876](@cite) give a useful small-amplitude approximation. Start with the squared hyperbolic secant in [Korteweg1895](@cite), p. 424. The flat surface solves the equation at every speed, so check the height as well as the residual.",
+    "source": "The deep-water formulation of [Babenko1987a](@cite) leads to the finite-depth solitary-wave equation in [Clamond2013](@cite), p. 36, and [Dutykh2013b](@cite), p. 89, Eqs. (2.7) and (2.8). The iteration adapts the stabilising factor of [Petviashvili1976](@cite), p. 258, Eq. (12). The scalar products here use the raw gravity equation. Theorem 2.8 of [Pelinovsky2004](@cite) gives spectral conditions for local convergence.",
+    "use": "Run `using Babenko` and `wave = solve_petviashvili(1.25; N=4096)`. Check the height near 0.600028 and the three residuals in `invariants(wave)`. To prescribe the relative height, call `solve_petviashvili_amplitude(0.2)`. To follow the family, call `trace_gravity_branch()`. Compare the limiting speed with [Hunter1983](@cite), p. 67, Table 1.",
+    "covers": ["solve_petviashvili", "solve_petviashvili_amplitude", "trace_gravity_branch"]
+  },
+  {
+    "key": "babenko-capillary-gravity",
+    "name": "Solitary waves under gravity and surface tension",
+    "equation": "\\begin{aligned} A &= 1+C[\\eta],\\quad R = \\sqrt{A^2+\\eta_{\\xi}^2} \\\\ 0 &= \\frac{1}{2} C\\left[\\mathrm{Fr}^2\\eta - \\frac{\\eta^2}{2} + \\mathrm{Bo}\\left(1-\\frac{A}{R}\\right)\\right] \\\\ &\\quad - \\frac{\\eta A}{2} + \\frac{\\mathrm{Bo}}{2} \\partial_{\\xi}\\left(\\frac{\\eta_{\\xi}}{R}\\right) \\end{aligned}",
+    "symbols": [
+      ["η", "Surface elevation divided by depth", "1"],
+      ["ξ", "Conformal position at the surface in units of depth", "1"],
+      ["Fr", "Signed Froude number ``c/\\sqrt{gd}``", "1"],
+      ["Bo", "Bond number ``\\tau/(\\rho g d^2)`` for surface tension ``\\tau``", "1"],
+      ["C", "Strip operator with symbol ``k\\,\\mathrm{coth}(k)`` and value one at zero", "1"],
+      ["A", "Horizontal component of the scaled tangent, denoted by ``X`` in the derivation", "1"],
+      ["R", "Length of the scaled surface tangent", "1"]
+    ],
+    "describes": "Surface tension acts through the unit tangent. Its horizontal component enters the nonlocal term and its vertical component enters the derivative. The displayed equation divides the entire residual returned by `babenko_residual` by two.",
+    "assumes": "The flow is steady in the moving frame, irrotational and of constant density over a flat bed. Require positive surface tension and a regular surface with ``R>0``. The integration constant is zero for a decaying wave. With persistent ripples, recover the flux and the mean level from the tail before interpreting the speed.",
+    "suits": "Use this equation for a depression pulse or an elevation wave with ripples on either side. As [Boyd1998](@cite) explains, exponentially small ripples can escape a power series approximation. Refine first at fixed interval and ripple count. Changing the interval can select a different wave.",
+    "conserves": "For a localized pulse the surface energy is the tension times excess arc length. The dimensional virial balance is ``(c^2-gd)M=3V_g+V_c``. For persistent ripples report integrals over a specified cell. The isolated-wave virial diagnostic returns `NaN`.",
+    "solutions": "The flat surface is an exact solution. Depression waves can approach rest monotonically or through damped oscillations. Generalized waves can instead approach a periodic train of finite amplitude.",
+    "source": "The capillary terms follow [Clamond2015a](@cite), p. 669, Eq. (2.22), and [Dutykh2016a](@cite), pp. 2 and 3, Eqs. (2.3) and (2.4). The papers absorb density into the surface tension parameter. Here the input `surface_tension` is a force per unit length. Sections 1, 2, and 5 of the manual give the formulation, the operators and the capillary regimes.",
+    "use": "Compute `pulse = solitary_wave(froude=-0.6, bond=0.46, N=512)`. Check `invariants(pulse).wave_height` against 0.63054666 within 0.000001 and the virial defect below 10⁻¹³. Refine a profile with `solve_newton` or vary the Bond number with `trace_capillary_gravity_branch(pulse; parameter=:bond, max_steps=5)`.",
+    "covers": ["solve_newton", "solitary_wave", "trace_capillary_gravity_branch"]
+  },
+  {
+    "key": "babenko-dispersion",
+    "name": "Tail decay and resonance with capillary ripples",
+    "equation": "\\begin{aligned} (1-\\mathrm{Bo}\\,\\kappa^2)\\frac{\\sin(\\kappa)}{\\kappa} &= \\mathrm{Fr}^2\\cos(\\kappa) \\\\ \\left(\\frac{1}{k}+\\mathrm{Bo}\\,k\\right)\\tanh(k) &= \\mathrm{Fr}^2 \\end{aligned}",
+    "symbols": [
+      ["κ", "Complex decay exponent scaled by depth, with positive real part", "1"],
+      ["k", "Positive ripple wavenumber times depth", "1"],
+      ["Bo", "Ratio of capillary to gravity forces on the depth scale", "1"],
+      ["Fr", "Signed Froude number", "1"]
+    ],
+    "describes": "A spatial mode decays at a rate set by the real part of ``\\kappa``. Its imaginary part sets the frequency of oscillation in space. A real positive root of the second equation represents a small periodic wave travelling at the speed of the pulse.",
+    "assumes": "Linearise about still water of uniform depth. Use the continuous limit of the sine quotient at zero. This form remains valid at the poles of the tangent.",
+    "suits": "Use the decay rate to choose the interval length for a localized pulse and the ripple wavelength to choose the grid spacing for a radiating wave. The physical decay length is ``d/\\mathrm{Re}(\\kappa)`` and the linear ripple wavelength is ``2\\pi d/k``.",
+    "conserves": "The two relations depend on the square of the speed, so reversing propagation leaves the spectrum unchanged. These linear conditions alone give neither the wave energy nor the amplitude of a resonant tail.",
+    "solutions": "For supercritical gravity waves the first decay root lies between zero and ``\\pi/2``. For generalized waves the code returns that gravity root as a length estimate and separately solves for the linear radiation wavenumber. For a depression with ``s=\\mathrm{Fr}^2`` the transition is the minimum of ``(1-s\\sqrt{t}\\,\\mathrm{cot}(\\sqrt{t}))/t`` on ``0<t<\\pi^2``. Below that threshold the leading pair is complex.",
+    "source": "The gravity dispersion relation in [Lannes2013](@cite), p. 15, gains the surface tension term in [Dutykh2016a](@cite), p. 3, Eq. (2.8). Substitution of ``k=i\\kappa`` gives the decay equation. The gravity limit uses the quotient in [Dutykh2013b](@cite), p. 90, Eq. (3.3). The product printed in [Clamond2013](@cite), p. 36, Eq. (3.1b), is a misprint.",
+    "use": "Compare `tail_decay_rate(1.25)` with `tail_decay_roots(-0.7; bond=0.36).kappa`. Compute a resonant wavenumber separately with `radiation_wavenumber(1.1, 0.2)`. Its value is about 5.06291.",
+    "covers": ["tail_decay_rate", "tail_decay_roots", "radiation_wavenumber"]
+  },
+  {
+    "key": "babenko-kinematics",
+    "name": "Velocity, pressure and drift beneath a solitary wave",
+    "equation": "\\begin{aligned} \\zeta &= \\alpha+i\\beta,\\quad J = \\partial_{\\alpha} Z(\\zeta) \\\\ u-iw &= c\\left(1-\\frac{1}{J}\\right) \\\\ p_d &= \\rho\\left(cu-\\frac{u^2+w^2}{2}\\right) \\\\ \\Delta x_S &= \\frac{c}{\\lvert c\\rvert} d\\int_{-L}^{L} (\\lvert J\\rvert^2-\\mathrm{Re}(J))\\,d\\alpha \\end{aligned}",
+    "symbols": [
+      ["ζ", "Complex coordinate in the strip of unit depth", "1"],
+      ["α", "Horizontal coordinate in the strip", "1"],
+      ["β", "Streamline level from the bed at −1 to the surface at zero", "1"],
+      ["Z", "Holomorphic map to the moving position divided by depth", "1"],
+      ["J", "Complex derivative of the map at fixed streamline level", "1"],
+      ["c", "Signed wave speed", "m/s"],
+      ["u", "Horizontal laboratory velocity", "m/s"],
+      ["w", "Upward laboratory velocity", "m/s"],
+      ["ρ", "Density", "kg/m³"],
+      ["p_d", "Pressure in excess of still-water hydrostatic pressure", "Pa"],
+      ["d", "Still-water depth", "m"],
+      ["L", "Conformal half-length in units of depth", "1"],
+      ["Δx_S", "Signed horizontal particle displacement during passage", "m"]
+    ],
+    "describes": "A horizontal line in the strip maps to a moving-frame streamline. A particle stays on that curve in the moving frame. For periodic waves [Stokes1847](@cite), Eq. (23), gives a mean speed. For an isolated pulse the last line gives a net displacement.",
+    "assumes": "The fluid is at rest at infinity and the wave speed is nonzero. The strip map must be one-to-one with nonvanishing derivative throughout the strip, with −1 ⩽ β ⩽ 0. A finite interval truncates the displacement. Increase its length until the result settles.",
+    "suits": "Use a solved profile to predict the pressure at a submerged gauge or the displacement of a marked particle. Compare the strip reconstruction with the Cauchy integral using Schwarz reflection across the bed. For bed pressure see [Evans1996](@cite), p. 388, Fig. 6.",
+    "conserves": "The moving-frame streamfunction fixes the level ``\\beta`` along a particle path. With the pressure convention of [Clamond2012a](@cite), p. 1575, subtract ``\\rho g z`` from dynamic pressure to obtain gauge pressure at height ``z`` above still water.",
+    "solutions": "For the flat surface the map is the identity, so velocity, dynamic pressure and displacement vanish. The change of variable from time to strip position uses ``d\\alpha/dt=-c/(d\\lvert J\\rvert^2)``.",
+    "source": "The strip map and reflected Cauchy integral follow [Dutykh2013b](@cite), pp. 87–90, Sections 2.1 and 2.4. The Gaussian ratio is an additional velocity check. For the small-amplitude surface displacement of a particle see [Longuet-Higgins1981a](@cite), p. 240, Eq. (2.6).",
+    "use": "Set `wave = solitary_wave(froude=1.25, N=2048)` and call `bulk_fields(wave, [(0.0, -0.5)])`. Compare `stokes_drift(wave, -0.5)` with the horizontal displacement from `particle_trajectory(wave, 0.0, -0.5, (-30.0, 30.0); steps=2000)`. The mid-depth results agree within 10⁻⁸ in depth units.",
+    "covers": ["conformal_map", "bulk_fields", "streamline", "stokes_drift", "particle_trajectory"]
+  }
+]
