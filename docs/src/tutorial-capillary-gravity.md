@@ -25,6 +25,8 @@ At `Bo = 0.34` and `Fr = −0.75` a positive flank of about `1.459 × 10⁻⁶` 
 
 [tut_capillary_gravity-3](@example)
 
+[The square and triangle lie in the band of oscillatory decay. At a Bond number of 0.34 the surface rises 1.459 millionths of a depth above still water, about six depths from the trough.](@drawing:tut_cg_tails_regime)
+
 ## Refine a ripple train and two gravity waves
 
 For the generalized wave keep `L ≈ 42.146317` fixed. Use `regrid_even` to transfer the 1024-node profile to 2048 nodes and seed `solve_newton` with it. The sampled height changes from about 0.387822 to 0.387948. The tolerance on each height is `5 × 10⁻⁶`. On the same dense grid the two interpolated heights agree within `10⁻⁷`. The localized virial check returns `NaN`. The package recalibrates the flux. Compare `raw_bernoulli_residual` with `bernoulli_residual` at both resolutions. Recover the mean depth before interpreting the far-field speed, as discussed by [Clamond2015a](@cite), pp. 674–675.
@@ -35,8 +37,16 @@ For a localized gravity wave at the binary-exact speed 1.125, `refine_precision`
 
 [tut_capillary_gravity-4](@example)
 
+Use the translation convention of `bulk_fields`. The depression moves at `−0.6` in depth units. For the generalized wave at nominal `Fr = 1.2`, use the recalibrated `flux_speed ≈ 1.19474` on 2048 nodes.
+
+[The depression travels left and returns to still water on both flanks. The generalized wave travels right with persistent ripples. The curves show separate experiments.](@animation:tut_cg_transition)
+
 ## Convert a physical wave without solving again
 
 Set depth to 4 mm, surface tension to 0.0728 N/m and density to 1000 kg/m³. The Bond number is about 0.464 and the trough elevation about −2.523 mm. The call `escalate_precision` converts both problem and state on the existing grid. It preserves the accuracy of the existing data. See [sec-evidence](@manual) for the effect of input precision.
 
 [tut_capillary_gravity-5](@example)
+
+For the gravity crest compare both precisions on the same grid with `N = 2048` and `L = 130`. Float64 stores about 15 significant decimal digits. The computed height matches the first 13 places after the decimal point in this run.
+
+[The ripple profiles nearly coincide. Correcting the flux reveals the gain from refinement. The gravity crest agrees in 13 and 29 decimal places. The physical depression reaches 2.523 mm below still water.](@drawing:tut_cg_gsw_precision)

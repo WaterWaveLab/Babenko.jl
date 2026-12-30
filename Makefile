@@ -22,5 +22,6 @@ measure:
 	$(JULIA) --startup-file=no --project=. docs/measure.jl
 figures:
 	$(PYTHON) -B docs/plots/draw.py
+	PYTHON="$(PYTHON)" $(JULIA) --startup-file=no --project=. docs/plots/tutorials.jl
 test:
 	$(JULIA) --startup-file=no --project=test -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate(); include(joinpath(pwd(), "test", "runtests.jl"))'

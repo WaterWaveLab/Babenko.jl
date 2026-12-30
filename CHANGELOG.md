@@ -2,6 +2,20 @@
 
 # Changelog
 
+## Version 0.1.1
+
+The main project now declares the same Julia 1.10 compatibility bound for
+the `Test` standard library as the test project, fixing the dependency
+check in Aqua without changing the solvers.
+
+All four worked tutorials (`tutorial-solitary`, `tutorial-turning-points`,
+`tutorial-kinematics`, and `tutorial-capillary-gravity`) now include two
+house-style static vector illustrations and one synchronized looping
+animation each (eight new static figures and four new GIF and key-frame
+vector montages across both the online pages and the 73-page Typst
+manual), alongside an optimized global-palette continuation animation
+(`anim-branch-steepening`).
+
 ## Version 0.1.0
 
 The initial release computes exact steady nonlinear gravity and

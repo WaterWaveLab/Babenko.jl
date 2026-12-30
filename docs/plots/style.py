@@ -2,6 +2,8 @@
 """Self-contained WaterWaveLab cavity colours, Libertinus serif axes, overlap checks, and portable SVG/GIF output."""
 import io
 import re
+import shutil
+import subprocess
 import xml.etree.ElementTree as ET
 from itertools import combinations
 from pathlib import Path
@@ -12,6 +14,9 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.text import Text
+from PIL import Image
+
+from anim_helper import save_gif
 
 DOCS = Path(__file__).resolve().parents[1]
 NAVY, WINE, TEAL, OCHRE, PLUM, LILAC = SERIES = (
@@ -158,3 +163,14 @@ def save(fig, key, description):
     svg += "".join(line.rstrip() + "\n" for line in ET.tostring(root, encoding="unicode").splitlines())
     if not target.exists() or target.read_text(encoding="utf-8") != svg:
         target.write_text(svg, encoding="utf-8")
+
+
+def save_animation(frames, key, end_hold_ms=0):
+    """Keep the paper background exact after global palette quantisation."""
+    path = save_gif(frames, DOCS / "figures" / (key + ".gif"), fps=16, end_hold_ms=end_hold_ms)
+    # Median cut can merge the paper with a few nearly white antialiased pixels.
+    with Image.open(path) as gif:
+        corner = "#%02X%02X%02X" % gif.convert("RGB").getpixel((0, 0))
+    if corner != PAPER and shutil.which("gifsicle"):
+        subprocess.run(["gifsicle", "--batch", "--change-color", corner, PAPER, path], check=True)
+    return path

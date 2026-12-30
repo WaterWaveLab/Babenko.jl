@@ -1,14 +1,13 @@
 # Dr. Denys Dutykh (WaterWaveLab, https://waterwavelab.org)
 """Build ten SVG figures, synchronized steepening animation (GIF + SVG), and docs/numbers.json."""
 import csv
-import io
 import json
 from pathlib import Path
 
 import numpy as np
 import style as hs
 from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
-from PIL import Image
+from anim_helper import fig_to_rgb
 from style import DOCS, plt
 
 DESCRIPTIONS = {
@@ -355,18 +354,20 @@ def draw_turning_points_and_animation():
     hs.save(fig_m, "anim-branch-steepening", DESCRIPTIONS["anim-branch-steepening"])
 
     # Animated GIF (ping-pong smooth steepening along branch)
-    pil_frames = []
+    frames = []
     seq = frame_ids + list(reversed(frame_ids[1:-1]))
     for fid in seq:
         om_f, a_f, fr_f, xf, yf = frames_data[fid]
-        fig_g, (ag1, ag2) = plt.subplots(1, 2, figsize=(5.8, 2.35), dpi=130, constrained_layout=True)
+        fig_g, (ag1, ag2) = plt.subplots(1, 2, figsize=(5.8, 2.35), dpi=130, layout="none")
+        fig_g.subplots_adjust(left=0.105, right=0.974, bottom=0.21, top=0.865, wspace=0.42)
         fig_g.patch.set_facecolor(hs.PAPER)
         for ag in (ag1, ag2):
             ag.set_facecolor(hs.PAPER)
-        ag1.fill_between(xf, 0.0, yf, color="#DCE7E3", alpha=0.85)
+        ag1.fill_between(xf, 0.0, yf, color=hs.TEAL, alpha=0.11)
         ag1.plot(xf, yf, color=hs.NAVY, lw=1.6)
         ag1.set_xlim(-3.8, 3.8)
         ag1.set_ylim(0.0, 0.90)
+        ag1.set_xticks([-3, 0, 3])
         ag1.set_xlabel(r"Horizontal coordinate $x/d$")
         ag1.set_ylabel(r"Elevation $\eta/d$")
         ag1.set_title(f"Crest $a/d = {a_f:.4f}$", loc="left")
@@ -376,21 +377,17 @@ def draw_turning_points_and_animation():
         ag2.plot(om_f, fr_f, "o", ms=6.0, mfc=hs.WINE, mec=hs.INK, mew=0.8)
         ag2.set_xlim(0.0, 1.02)
         ag2.set_ylim(1.01, 1.31)
+        ag2.set_xticks([0, 0.25, 0.5, 0.75, 1])
         ag2.set_xlabel(r"Crest parameter $\omega$")
         ag2.set_ylabel(r"Froude number $\mathrm{Fr}$")
         ag2.set_title(f"$\\omega = {om_f:.4f}$, $\\mathrm{{Fr}} = {fr_f:.5f}$", loc="left")
         hs.grid(ag2)
 
-        buf = io.BytesIO()
-        fig_g.savefig(buf, format="png", dpi=130)
+        frames.append(fig_to_rgb(fig_g))
         plt.close(fig_g)
-        buf.seek(0)
-        pil_frames.append(Image.open(buf).convert("P", palette=Image.ADAPTIVE))
 
-    gif_path = DOCS / "figures" / "anim-branch-steepening.gif"
-    pil_frames[0].save(gif_path, save_all=True, append_images=pil_frames[1:],
-                       duration=110, loop=0, optimize=True)
-    print(f"Wrote {gif_path} ({len(pil_frames)} frames)")
+    gif_path = hs.save_animation(frames, "anim-branch-steepening")
+    print(f"Wrote {gif_path} ({len(frames)} frames)")
 
 
 def draw_subsurface_kinematics():

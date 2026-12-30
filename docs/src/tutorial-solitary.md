@@ -7,7 +7,7 @@ Run the five parts in order in a fresh Julia session with `Babenko` and `WaterWa
 
 ## Predict the crest and tail
 
-At `Fr = 1.25` the squared-speed long-wave estimate gives `a/d ≈ Fr² − 1 = 0.5625`. Using the first-order speed relation instead gives `2(Fr − 1) = 0.5`. Both agree at leading order as the amplitude vanishes. The squared hyperbolic secant profile of [Korteweg1895](@cite), p. 424, motivates the estimate. The [profile comparison](formulation.md) explains the finite-amplitude width used in the plot.
+At `Fr = 1.25` the squared-speed long-wave estimate gives `a/d ≈ Fr² − 1 = 0.5625`. Using the first-order speed relation instead gives `2(Fr − 1) = 0.5`. Both agree at leading order as the amplitude vanishes. The squared hyperbolic secant profile of [Korteweg1895](@cite), p. 424, motivates the estimate. The [formulation page](formulation.md) also compares waves with a finite-amplitude correction to the width.
 
 The dimensionless decay rate solves `tan(κ)/κ = Fr²`. Use the quotient in [Dutykh2013b](@cite), p. 90, Eq. (3.3). The product in [Clamond2013](@cite), p. 36, Eq. (3.1b), is a misprint. At trial height 0.60 compare the cubic and ninth-order speed estimates from [Grimshaw1971](@cite) and [Fenton1972](@cite). See [sec-formulation](@manual).
 
@@ -20,6 +20,10 @@ Use the iteration of [Petviashvili1976](@cite) with 4096 uniform conformal nodes
 [tut_solitary-2](@example)
 
 The squared-speed estimate falls short by 6.25 percent. The linear speed estimate falls short by about 16.67 percent. The denominator in each comparison is the computed Euler height.
+
+For this comparison use the leading KdV exponent `√(3a/d)` for each trial height. The circles use the exact exponent `κ` with the computed elevation at `x/d = 8` as the starting value.
+
+[The squared and linear speed estimates fall short by 6.25 and 16.67 percent, respectively. The circles follow the Euler tail from eight depths out. The dashed curve decays too quickly.](@drawing:tut_solitary_kdv_vs_euler)
 
 ## Try a speed beyond the first maximum
 
@@ -40,5 +44,11 @@ Then return to `sol_wave`, the original `Fr = 1.25` wave. Sample the physical wi
 With depth 4 m, gravity 9.80665 m/s² and density 1025 kg/m³, expect a crest about 2.4001 m high, phase speed 7.8289 m/s and energy 510.01 kJ/m of span. Check that the crest scales with depth, the spectral tail is below `10⁻¹⁴` and the virial defect is below `10⁻¹³`.
 
 [tut_solitary-5](@example)
+
+[The circles sample the lower wave at uniform physical spacing. The steeper wave lies past the speed maximum. In four metres of water the lower wave rises 2.4001 m above still water.](@drawing:tut_solitary_steep_si)
+
+At fixed speed the crests would stay together. To test a speed prediction, take the estimated height of 2.25 m as input to `kdv_amplitude_profile`. Its KdV shape uses the decay rate at the cubic squared-speed estimate of [Grimshaw1971](@cite), p. 614. The resulting speed is 7.7699 m/s.
+
+[The close-up follows the Euler crest. The lower crest starts at the same position and trails by 0.71 m after twelve seconds.](@animation:tut_solitary_travel)
 
 For a full periodic input use the mapped physical span in [conventions and units](conventions.md). The conformal length `17 ln(10)/κ` estimates attenuation in depth units. It does not set the physical endpoints. Increase the interval and recheck the solution if periodic images matter.
